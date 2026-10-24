@@ -10,7 +10,7 @@ Gem::Specification.new do |s|
 
   s.files = Dir.glob("lib/**/*") + %w[LICENSE README.md CHANGELOG.md]
   s.require_path = "lib"
-  s.required_ruby_version = ">= 3.2.0"
+  s.required_ruby_version = ">= 3.1.0"
 
   s.authors = ["Petris Fernandes"]
   s.email = ["petrisrf@gmail.com"]

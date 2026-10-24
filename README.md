@@ -82,7 +82,7 @@ expect no speedup.
 
 ## Compatibility
 
-- Ruby 3.2+
+- Ruby 3.1+ (Rails 8.0+ needs Ruby 3.2+)
 - factory\_bot 6.4 to 6.x
 - ActiveSupport / ActiveRecord 6.1+
 - async 1.32.1+ (1.x)
