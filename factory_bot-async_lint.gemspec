@@ -24,11 +24,11 @@ Gem::Specification.new do |s|
     "rubygems_mfa_required" => "true"
   }
 
-  s.add_dependency("activesupport", ">= 7.0")
+  s.add_dependency("activesupport", ">= 6.1")
   s.add_dependency("async", "~> 1.32", ">= 1.32.1")
   s.add_dependency("factory_bot", ">= 6.4", "< 7")
 
-  s.add_development_dependency("activerecord", ">= 7.0")
+  s.add_development_dependency("activerecord", ">= 6.1")
   s.add_development_dependency("appraisal")
   s.add_development_dependency("rake")
   s.add_development_dependency("rspec")

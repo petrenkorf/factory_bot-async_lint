@@ -4,10 +4,12 @@ require "factory_bot/async_lint"
 
 Dir[File.join(__dir__, "support/**/*.rb")].each { |f| require f }
 
-# Each fiber checks out its own connection, and every connection to an
+# Each lint unit checks out its own connection, and every connection to an
 # in-memory SQLite database gets a separate, empty database, so the suite uses
 # a database file that all connections share.
-ActiveSupport::IsolatedExecutionState.isolation_level = :fiber
+unless FactoryBot::AsyncLint::FiberConnections.patch_pool?
+  ActiveSupport::IsolatedExecutionState.isolation_level = :fiber
+end
 database_dir = Dir.mktmpdir("factory_bot-async_lint")
 at_exit { FileUtils.remove_entry(database_dir) }
 ActiveRecord::Base.establish_connection(

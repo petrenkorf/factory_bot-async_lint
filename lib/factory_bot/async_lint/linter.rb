@@ -67,15 +67,31 @@ module FactoryBot
           semaphore = Async::Semaphore.new(@concurrency, parent: task)
 
           units
-            .map { |factory, trait_name| semaphore.async { lint_unit(factory, trait_name) } }
+            .map { |factory, trait_name| semaphore.async { lint_unit_in_fiber(factory, trait_name) } }
             .map(&:wait)
         end
+      end
+
+      def lint_unit_in_fiber(factory, trait_name)
+        FiberConnections.within_unit do
+          lint_unit(factory, trait_name)
+        ensure
+          release_connection
+        end
+      end
+
+      # On ActiveRecord 7.2+, code that calls ActiveRecord::Base.connection
+      # keeps the connection leased to this fiber after with_connection
+      # returns, so the unit's fiber gives it back explicitly.
+      def release_connection
+        ActiveRecord::Base.connection_pool.release_connection if defined?(ActiveRecord::Base)
       end
 
       # With the default :thread isolation every fiber shares one connection,
       # so one unit's rollback would roll back the work of the others.
       def ensure_fiber_isolation
         return unless defined?(ActiveRecord::Base)
+        return if FiberConnections.patch_pool?
         return if ActiveSupport::IsolatedExecutionState.isolation_level == :fiber
 
         raise ArgumentError, "Linting with concurrency requires " \

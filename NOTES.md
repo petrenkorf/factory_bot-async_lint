@@ -21,10 +21,9 @@ The name `factory_bot-async_lint` is free on RubyGems.
   - a spec where factories run `SELECT pg_sleep(0.1)` and the concurrent lint
     finishes in about 1/N of the sequential time;
   - a rollback check run on separate real connections.
-- [ ] **Test more ActiveRecord versions.** The gemspec claims AR 7.0+, but only
-      the latest has been tested. Connection leasing changed in 7.2, which is
-      exactly what `with_connection` depends on. Add AR 7.0, 7.1, 7.2, 8.0 and
-      8.1 to the appraisal matrix.
+- [x] **Test more ActiveRecord versions.** The appraisals cover Rails 6.1,
+      7.0, 7.1, 7.2, 8.0 and 8.1. 6.1 and 7.0 use the fiber-keyed pool patch
+      (`FiberConnections`); 7.1+ uses `isolation_level = :fiber`.
 - [ ] **Validate `concurrency:`.** `concurrency: "4"` crashes with a confusing
       comparison error, and `0` or negative numbers quietly run one at a time.
       Raise an `ArgumentError` unless it's a positive Integer.

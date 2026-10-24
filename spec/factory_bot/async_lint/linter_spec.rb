@@ -176,7 +176,49 @@ describe FactoryBot::AsyncLint::Linter do
     expect(SlowThing.max_running).to eq 1
   end
 
-  it "raises without fiber isolation when ActiveRecord is loaded" do
+  it "gives each concurrent unit its own connection" do
+    define_slow_class
+
+    FactoryBot.define do
+      factory :slow_thing do
+        trait(:a) {}
+        trait(:b) {}
+      end
+    end
+
+    lint traits: true, strategy: :build, concurrency: 3
+
+    expect(SlowThing.connections.uniq.size).to eq 3
+    expect(SlowThing.connections).not_to include(ActiveRecord::Base.connection)
+  end
+
+  it "returns unit connections to the pool" do
+    define_slow_class
+    trait_names = (1..8).map { |i| :"trait_#{i}" }
+
+    FactoryBot.define do
+      factory :slow_thing do
+        trait_names.each { |trait_name| trait(trait_name) {} }
+      end
+    end
+
+    ActiveRecord::Base.connection
+    busy_before = ActiveRecord::Base.connection_pool.stat[:busy]
+
+    lint traits: true, strategy: :build, concurrency: 4
+
+    expect(ActiveRecord::Base.connection_pool.stat[:busy]).to eq busy_before
+  end
+
+  it "shares the thread's connection with fibers outside lint units",
+    if: FactoryBot::AsyncLint::FiberConnections.patch_pool? do
+    connection = ActiveRecord::Base.connection
+
+    expect(Fiber.new { ActiveRecord::Base.connection }.resume).to equal connection
+  end
+
+  it "raises without fiber isolation when ActiveRecord is loaded",
+    unless: FactoryBot::AsyncLint::FiberConnections.patch_pool? do
     allow(ActiveSupport::IsolatedExecutionState)
       .to receive(:isolation_level).and_return(:thread)
 
@@ -194,14 +236,16 @@ describe FactoryBot::AsyncLint::Linter do
   def define_slow_class
     define_class("SlowThing") do
       class << self
-        attr_accessor :started, :running, :max_running
+        attr_accessor :started, :running, :max_running, :connections
       end
       self.started = self.running = self.max_running = 0
+      self.connections = []
 
       define_method(:initialize) do
         self.class.started += 1
         self.class.running += 1
         self.class.max_running = [self.class.max_running, self.class.running].max
+        self.class.connections << ActiveRecord::Base.connection
         sleep 0.05
       ensure
         self.class.running -= 1

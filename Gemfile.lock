@@ -2,7 +2,7 @@ PATH
   remote: .
   specs:
     factory_bot-async_lint (0.1.0)
-      activesupport (>= 7.0)
+      activesupport (>= 6.1)
       async (~> 1.32, >= 1.32.1)
       factory_bot (>= 6.4, < 7)
 
@@ -150,7 +150,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  activerecord (>= 7.0)
+  activerecord (>= 6.1)
   appraisal
   factory_bot-async_lint!
   rake

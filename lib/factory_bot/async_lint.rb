@@ -4,6 +4,7 @@ require "factory_bot"
 require "async"
 require "async/semaphore"
 require "factory_bot/async_lint/version"
+require "factory_bot/async_lint/fiber_connections"
 require "factory_bot/async_lint/linter"
 
 module FactoryBot

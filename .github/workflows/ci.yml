@@ -12,7 +12,15 @@ jobs:
       fail-fast: false
       matrix:
         ruby: ["3.2", "3.3", "3.4"]
-        gemfile: [factory_bot_6.4, factory_bot_6.5, factory_bot_6.6]
+        gemfile:
+          - rails_6.1
+          - rails_7.0
+          - rails_7.1
+          - rails_7.2
+          - rails_8.0
+          - rails_8.1
+          - factory_bot_6.4
+          - factory_bot_6.5
     env:
       BUNDLE_GEMFILE: gemfiles/${{ matrix.gemfile }}.gemfile
     steps:

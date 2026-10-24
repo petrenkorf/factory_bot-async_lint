@@ -38,21 +38,32 @@ FactoryBot::AsyncLint.lint traits: true, concurrency: 4
 
 ## Requirements
 
-### Fiber isolation with ActiveRecord
+### Database connections with ActiveRecord
 
 Each unit runs in its own transaction that is rolled back, so each unit needs
-its own database connection. Enable fiber isolation, or linting with
-concurrency raises an `ArgumentError`:
+its own database connection.
+
+**ActiveRecord 7.1+**: enable fiber isolation, or linting with concurrency
+raises an `ArgumentError`:
 
 ```ruby
 # config/environments/test.rb
 config.active_support.isolation_level = :fiber
 ```
 
-Keep `concurrency` at or below the size of your connection pool.
+**ActiveRecord 6.1 and 7.0**: the connection pool ignores the isolation level
+and hands out connections per thread, so the gem patches
+`ActiveRecord::ConnectionAdapters::ConnectionPool` to hand them out per fiber
+inside lint units. Code outside lint units, other fibers included, keeps
+getting the thread's connection as usual. No configuration is needed.
+
+Either way, each unit returns its connection to the pool when it finishes.
+Keep `concurrency` at or below the size of your connection pool, minus the
+connections your process already holds.
 
 Because units use their own connections, they are not nested inside a
-transaction opened around `FactoryBot.lint`.
+transaction opened around `FactoryBot.lint`, including one held by
+transactional tests.
 
 ### When it is faster
 
@@ -73,8 +84,12 @@ expect no speedup.
 
 - Ruby 3.2+
 - factory\_bot 6.4 to 6.x
-- ActiveSupport / ActiveRecord 7.0+
+- ActiveSupport / ActiveRecord 6.1+
 - async 1.32.1+ (1.x)
+
+On Ruby 3.4, Rails 6.1 and 7.0 need `base64`, `bigdecimal`, `drb`, `logger`
+and `mutex_m` in your Gemfile, and `concurrent-ruby` below 1.3.5. See this
+gem's `Appraisals`.
 
 ## Development
 
