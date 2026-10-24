@@ -25,7 +25,7 @@ Gem::Specification.new do |s|
   }
 
   s.add_dependency("activesupport", ">= 7.0")
-  s.add_dependency("async", "~> 2.0")
+  s.add_dependency("async", "~> 1.32", ">= 1.32.1")
   s.add_dependency("factory_bot", ">= 6.4", "< 7")
 
   s.add_development_dependency("activerecord", ">= 7.0")
