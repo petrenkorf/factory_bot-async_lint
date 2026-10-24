@@ -1,0 +1,10 @@
+# Use the same rules as standardrb, so plain `rubocop` matches CI.
+require:
+  - standard
+
+inherit_gem:
+  standard: config/base.yml
+
+AllCops:
+  TargetRubyVersion: 3.2
+  SuggestExtensions: false
