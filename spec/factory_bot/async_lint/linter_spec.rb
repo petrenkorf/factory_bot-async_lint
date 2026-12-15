@@ -186,10 +186,13 @@ describe FactoryBot::AsyncLint::Linter do
       end
     end
 
+    # Take the main connection before linting: taken afterwards, it can be one
+    # a unit has just returned to the pool.
+    main_connection = ActiveRecord::Base.connection
     lint traits: true, strategy: :build, concurrency: 3
 
     expect(SlowThing.connections.uniq.size).to eq 3
-    expect(SlowThing.connections).not_to include(ActiveRecord::Base.connection)
+    expect(SlowThing.connections).not_to include(main_connection)
   end
 
   it "returns unit connections to the pool" do
